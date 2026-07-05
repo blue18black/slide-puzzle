@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スライドパズル</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ホーム画面 -->
+  <section id="home-screen" class="screen active">
+    <h1 class="app-title">スライドパズル</h1>
+
+    <div class="section-block section-block-grow">
+      <h2 class="section-title">1. 画像を選んでね</h2>
+      <div id="category-tabs" class="category-tabs"></div>
+      <div id="image-grid" class="image-grid"></div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="section-title">2. サイズを選んでね</h2>
+      <div class="size-select">
+        <button class="size-btn" data-size="3">3×3</button>
+        <button class="size-btn" data-size="4">4×4</button>
+      </div>
+    </div>
+
+    <button id="start-btn" class="primary-btn" disabled>ゲームスタート</button>
+  </section>
+
+  <!-- ゲーム画面 -->
+  <section id="game-screen" class="screen">
+    <div class="game-header">
+      <button id="home-btn" class="secondary-btn">← ホームへ</button>
+      <div class="timer">経過時間: <span id="timer-display">00:00</span></div>
+    </div>
+    <div id="board" class="board"></div>
+  </section>
+
+</div>
+
+<!-- クリア画面（オーバーレイ） -->
+<div id="clear-overlay" class="overlay">
+  <div class="clear-card">
+    <h2>クリア！🎉</h2>
+    <p class="clear-label">かかった時間</p>
+    <p id="clear-time" class="clear-time">00:00</p>
+    <div class="clear-buttons">
+      <button id="retry-btn" class="primary-btn">もう一度遊ぶ</button>
+      <button id="to-home-btn" class="secondary-btn">ホーム画面へ</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
