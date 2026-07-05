@@ -261,11 +261,19 @@ body {
   border: 2px solid var(--orange-100);
 }
 
+.board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr);
   gap: 4px;
-  width: min(92vw, 520px);
+  width: min(92vw, 65vh, 520px);
   aspect-ratio: 1;
   margin: 0 auto;
   padding: 8px;

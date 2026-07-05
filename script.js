@@ -9,7 +9,7 @@ const CATEGORIES = [
 const TRACKS = [
   { file: "al-1.png", category: "album", title: "どきどき♡クリスマスパーティー Vol.2" },
   { file: "al-2.jpg", category: "album", title: "TOKIOTOME" },
-  { file: "al-3.jpg", category: "album", title: "メチャカワかっこカワ" },
+  { file: "al-3.jpg", category: "album", title: "ときめきがすべて" },
   { file: "al-4.jpg", category: "album", title: "ときめく恋と青春" },
   { file: "al-5.jpg", category: "album", title: "ときめきルールブック" },
   { file: "al-6.jpg", category: "album", title: "ときめきえがお" },
