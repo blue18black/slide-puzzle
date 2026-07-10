@@ -110,6 +110,7 @@ body {
 .image-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-auto-rows: max-content;
   gap: 10px;
   flex: 1;
   min-height: 0;
@@ -125,6 +126,7 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-self: start;
   border: 3px solid transparent;
   border-radius: 10px;
   background: #fff;
@@ -136,6 +138,7 @@ body {
 .image-thumb-pic {
   display: block;
   width: 100%;
+  flex-shrink: 0;
   aspect-ratio: 1;
   background-color: #fff;
   background-size: contain;
@@ -143,7 +146,7 @@ body {
   background-position: center;
 }
 .image-thumb-title {
-  display: block;
+  flex-shrink: 0;
   font-size: 0.62rem;
   line-height: 1.2;
   color: var(--text-dark);
@@ -249,7 +252,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: none;
+  margin-bottom: 12px;
 }
 .timer {
   font-size: 1.1rem;
@@ -308,47 +314,53 @@ body {
   pointer-events: none;
 }
 
-/* クリア画面オーバーレイ */
-.overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(90, 50, 0, 0.55);
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 100;
-}
-.overlay.active {
+/* クリア通知バナー (盤面と重ならない位置に表示) */
+/* 表示/非表示は visibility で切り替え、常にスペースを確保して盤面の位置がずれないようにする */
+.clear-banner {
   display: flex;
+  visibility: hidden;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  background: linear-gradient(180deg, #fff, var(--orange-50));
+  border: 2px solid var(--orange-400, var(--orange-300));
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 10px rgba(230, 81, 0, 0.2);
 }
-
-.clear-card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 32px 28px;
-  text-align: center;
-  width: min(90vw, 360px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  border: 4px solid var(--orange-400, var(--orange-300));
+.clear-banner.active {
+  visibility: visible;
 }
-.clear-card h2 {
-  color: var(--orange-600);
-  margin-top: 0;
-  font-size: 1.6rem;
-}
-.clear-label {
-  margin: 16px 0 4px;
-  color: var(--text-dark);
-}
-.clear-time {
-  font-size: 2rem;
+.clear-banner-text {
   font-weight: bold;
   color: var(--orange-700);
-  margin: 0 0 20px;
+  font-size: 1rem;
+  white-space: nowrap;
 }
-.clear-buttons {
+.clear-banner-time {
+  color: var(--orange-900);
+  font-size: 1.2rem;
+}
+.clear-banner-buttons {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+.primary-btn-sm {
+  width: auto;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 0 var(--orange-900);
+}
+.secondary-btn-sm {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 480px) {
+  .clear-banner {
+    flex-direction: row;
+    justify-content: center;
+  }
 }

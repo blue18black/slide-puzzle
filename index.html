@@ -34,26 +34,22 @@
   <section id="game-screen" class="screen">
     <div class="game-header">
       <button id="home-btn" class="secondary-btn">← ホームへ</button>
+      <button id="autosolve-btn" class="secondary-btn">自動で解く</button>
       <div class="timer">経過時間: <span id="timer-display">00:00</span></div>
     </div>
+    <div id="clear-banner" class="clear-banner">
+      <span class="clear-banner-text">クリア！🎉 <span id="clear-time" class="clear-banner-time">00:00</span></span>
+      <div class="clear-banner-buttons">
+        <button id="retry-btn" class="primary-btn primary-btn-sm">もう一度遊ぶ</button>
+        <button id="to-home-btn" class="secondary-btn secondary-btn-sm">ホーム画面へ</button>
+      </div>
+    </div>
+
     <div class="board-wrap">
       <div id="board" class="board"></div>
     </div>
   </section>
 
-</div>
-
-<!-- クリア画面（オーバーレイ） -->
-<div id="clear-overlay" class="overlay">
-  <div class="clear-card">
-    <h2>クリア！🎉</h2>
-    <p class="clear-label">かかった時間</p>
-    <p id="clear-time" class="clear-time">00:00</p>
-    <div class="clear-buttons">
-      <button id="retry-btn" class="primary-btn">もう一度遊ぶ</button>
-      <button id="to-home-btn" class="secondary-btn">ホーム画面へ</button>
-    </div>
-  </div>
 </div>
 
 <script src="script.js"></script>

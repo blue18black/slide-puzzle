@@ -71,6 +71,8 @@ const state = {
   n: 3,
   board: [],
   emptyIndex: 0,
+  solved: false,
+  autoSolving: false,
   startTime: null,
   timerId: null,
 };
@@ -146,6 +148,7 @@ function bindEvents() {
 
   document.getElementById("start-btn").addEventListener("click", startGame);
   document.getElementById("home-btn").addEventListener("click", goHome);
+  document.getElementById("autosolve-btn").addEventListener("click", autoSolve);
   document.getElementById("retry-btn").addEventListener("click", () => {
     hideClearOverlay();
     startGame();
@@ -167,6 +170,10 @@ function switchScreen(id) {
 
 function startGame() {
   state.n = state.size;
+  state.solved = false;
+  state.autoSolving = false;
+  hideClearOverlay();
+  resetAutoSolveButton();
   switchScreen("game-screen");
   buildSolvedBoard();
   shuffleBoard();
@@ -236,8 +243,13 @@ function renderBoard() {
 }
 
 function onTileClick(idx) {
+  if (state.solved || state.autoSolving) return;
   const neighbors = getNeighbors(idx, state.n);
   if (!neighbors.includes(state.emptyIndex)) return;
+  applyMove(idx);
+}
+
+function applyMove(idx) {
   [state.board[idx], state.board[state.emptyIndex]] = [
     state.board[state.emptyIndex],
     state.board[idx],
@@ -277,6 +289,7 @@ function formatTime(totalSeconds) {
 }
 
 function onWin() {
+  state.solved = true;
   stopTimer();
   const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
   document.getElementById("clear-time").textContent = formatTime(elapsed);
@@ -284,17 +297,151 @@ function onWin() {
 }
 
 function showClearOverlay() {
-  document.getElementById("clear-overlay").classList.add("active");
+  document.getElementById("clear-banner").classList.add("active");
 }
 
 function hideClearOverlay() {
-  document.getElementById("clear-overlay").classList.remove("active");
+  document.getElementById("clear-banner").classList.remove("active");
 }
 
 function goHome() {
   stopTimer();
+  state.autoSolving = false;
   hideClearOverlay();
   switchScreen("home-screen");
+}
+
+function resetAutoSolveButton() {
+  const btn = document.getElementById("autosolve-btn");
+  btn.disabled = false;
+  btn.textContent = "自動で解く";
+}
+
+/* 自動で解く: Manhattan距離 + Linear Conflict を使ったIDA*探索で手順を求め、順番に動かして見せる */
+function heuristic(board, n) {
+  const total = board.length;
+  const blankValue = total - 1;
+  let manhattan = 0;
+  for (let i = 0; i < total; i++) {
+    const v = board[i];
+    if (v === blankValue) continue;
+    const curRow = Math.floor(i / n);
+    const curCol = i % n;
+    const goalRow = Math.floor(v / n);
+    const goalCol = v % n;
+    manhattan += Math.abs(curRow - goalRow) + Math.abs(curCol - goalCol);
+  }
+
+  let conflicts = 0;
+  for (let row = 0; row < n; row++) {
+    const goalColsInRow = [];
+    for (let col = 0; col < n; col++) {
+      const v = board[row * n + col];
+      if (v === blankValue) continue;
+      if (Math.floor(v / n) === row) goalColsInRow.push(v % n);
+    }
+    for (let i = 0; i < goalColsInRow.length; i++) {
+      for (let j = i + 1; j < goalColsInRow.length; j++) {
+        if (goalColsInRow[i] > goalColsInRow[j]) conflicts++;
+      }
+    }
+  }
+  for (let col = 0; col < n; col++) {
+    const goalRowsInCol = [];
+    for (let row = 0; row < n; row++) {
+      const v = board[row * n + col];
+      if (v === blankValue) continue;
+      if (v % n === col) goalRowsInCol.push(Math.floor(v / n));
+    }
+    for (let i = 0; i < goalRowsInCol.length; i++) {
+      for (let j = i + 1; j < goalRowsInCol.length; j++) {
+        if (goalRowsInCol[i] > goalRowsInCol[j]) conflicts++;
+      }
+    }
+  }
+
+  return manhattan + conflicts * 2;
+}
+
+function solveBoard(initialBoard, initialEmpty, n) {
+  const board = initialBoard.slice();
+  const blankValue = board.length - 1;
+  const path = [];
+  // ヒューリスティックに重みをかけた weighted IDA*。
+  // 最短手順ではなくなるが、4x4でも探索がすぐ終わるようにするための調整。
+  const WEIGHT = 1.5;
+  const MAX_THRESHOLD = 2000;
+
+  function search(empty, g, bound, lastMove) {
+    const h = heuristic(board, n);
+    const f = g + WEIGHT * h;
+    if (f > bound) return f;
+    if (h === 0) return -1;
+
+    let min = Infinity;
+    const neighbors = getNeighbors(empty, n);
+    for (const nb of neighbors) {
+      if (nb === lastMove) continue;
+      const movedValue = board[nb];
+      board[empty] = movedValue;
+      board[nb] = blankValue;
+      path.push(nb);
+
+      const t = search(nb, g + 1, bound, empty);
+      if (t === -1) return -1;
+      if (t < min) min = t;
+
+      board[nb] = movedValue;
+      board[empty] = blankValue;
+      path.pop();
+    }
+    return min;
+  }
+
+  let bound = WEIGHT * heuristic(board, n);
+  while (bound <= MAX_THRESHOLD) {
+    const t = search(initialEmpty, 0, bound, -1);
+    if (t === -1) return path.slice();
+    if (t === Infinity) return null;
+    bound = t;
+  }
+  return null;
+}
+
+function autoSolve() {
+  if (state.solved || state.autoSolving) return;
+  const btn = document.getElementById("autosolve-btn");
+  state.autoSolving = true;
+  btn.disabled = true;
+  btn.textContent = "解いています...";
+
+  setTimeout(() => {
+    const path = solveBoard(state.board, state.emptyIndex, state.n);
+    if (!path) {
+      state.autoSolving = false;
+      resetAutoSolveButton();
+      return;
+    }
+
+    let i = 0;
+    function step() {
+      if (!state.autoSolving) return;
+      if (i >= path.length) {
+        state.autoSolving = false;
+        resetAutoSolveButton();
+        return;
+      }
+      applyMove(path[i]);
+      i++;
+      if (state.solved) {
+        state.autoSolving = false;
+        resetAutoSolveButton();
+        return;
+      }
+      setTimeout(step, 180);
+    }
+    step();
+  }, 30);
 }
 
 init();
