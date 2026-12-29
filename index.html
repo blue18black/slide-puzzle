@@ -2,56 +2,62 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>スライドパズル</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ジャケ写スライドパズル</title>
+<meta name="description" content="ジャケ写をバラバラにして、すべらせて元にもどすスライドパズル。3×3から5×5まで。">
+<meta name="theme-color" content="#ffe6ec">
+<link rel="stylesheet" href="jk/ui.css">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ジャケ写スライドパズル"><meta property="og:locale" content="ja_JP"><meta property="og:url" content="https://blue18black.github.io/slide-puzzle/">
+<meta property="og:title" content="ジャケ写スライドパズル"><meta property="og:description" content="ジャケ写をバラバラにして、すべらせて元にもどすパズル。3×3から5×5まで。">
+<meta property="og:image" content="https://blue18black.github.io/slide-puzzle/images/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/app/192.png"><link rel="apple-touch-icon" href="images/app/apple.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="スライドパズル">
+<style>
+#mid{flex:1;min-height:0;min-width:0;display:grid;place-items:center;container-type:size}#bd{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;border-radius:3.5%;background:#7c2c48;border:solid #7c2c48;border-width:min(1.8cqw,1.8cqh);box-shadow:0 6px 0 #5d1c34;touch-action:none}#in{position:absolute;inset:0;border-radius:1.5%;background:#5d1c34;overflow:hidden}
+.t{position:absolute;left:0;top:0;width:calc(100%/var(--n));height:calc(100%/var(--n));padding:0;border:0;background:none;transition:transform .11s ease-out;touch-action:none}.t.dr{transition:none}.t span{position:absolute;inset:.8%;border-radius:5%;overflow:hidden;box-shadow:inset 0 0 0 1px #fff8}.t span:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 2px 2px #ffffff9c,inset 0 -3px 3px #0005}.t img{position:absolute;width:calc(var(--n)*101.600%);height:calc(var(--n)*101.600%);max-width:none;object-fit:cover;pointer-events:none}.t em{position:absolute;left:6%;top:5%;font-style:normal;font-size:clamp(11px,3cqmin,18px);min-width:1.7em;line-height:1.7em;border-radius:99px;background:#4a1f35cc;color:#fff;z-index:1}.nonum .t em{display:none}
+#in.done .t span{inset:0;border-radius:0;box-shadow:none;transition:inset .25s,border-radius .25s}#in.done .t span:after,#in.done .t em{display:none}
+#ref{flex:none;width:44px;height:44px;border-radius:9px;border:2px solid #fff;object-fit:cover}.pl b{font-size:22px}#see{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
+@media(min-aspect-ratio:1/1){#game{flex-direction:row;align-items:center;justify-content:center;gap:18px}#mid{order:2;flex:0 1 auto;height:100%;width:min(100vw - 360px,100vh - 22px)}.bar.pp{order:1;flex-direction:column;width:150px}.bar.pp>*{width:100%;flex:none}#ref{width:150px;height:auto;aspect-ratio:1}.bar.bt{order:3;flex-direction:column;width:140px}.bar.bt>*{width:100%;flex:none}}
+</style>
 </head>
 <body>
-<div id="app">
-
-  <!-- ホーム画面 -->
-  <section id="home-screen" class="screen active">
-    <h1 class="app-title">スライドパズル</h1>
-
-    <div class="section-block section-block-grow">
-      <h2 class="section-title">1. 画像を選んでね</h2>
-      <div id="category-tabs" class="category-tabs"></div>
-      <div id="image-grid" class="image-grid"></div>
-    </div>
-
-    <div class="section-block">
-      <h2 class="section-title">2. サイズを選んでね</h2>
-      <div class="size-select">
-        <button class="size-btn" data-size="3">3×3</button>
-        <button class="size-btn" data-size="4">4×4</button>
-      </div>
-    </div>
-
-    <button id="start-btn" class="primary-btn" disabled>ゲームスタート</button>
-  </section>
-
-  <!-- ゲーム画面 -->
-  <section id="game-screen" class="screen">
-    <div class="game-header">
-      <button id="home-btn" class="secondary-btn">← ホームへ</button>
-      <button id="autosolve-btn" class="secondary-btn">自動で解く</button>
-      <div class="timer">経過時間: <span id="timer-display">00:00</span></div>
-    </div>
-    <div id="clear-banner" class="clear-banner">
-      <span class="clear-banner-text">クリア！🎉 <span id="clear-time" class="clear-banner-time">00:00</span></span>
-      <div class="clear-banner-buttons">
-        <button id="retry-btn" class="primary-btn primary-btn-sm">もう一度遊ぶ</button>
-        <button id="to-home-btn" class="secondary-btn secondary-btn-sm">ホーム画面へ</button>
-      </div>
-    </div>
-
-    <div class="board-wrap">
-      <div id="board" class="board"></div>
-    </div>
-  </section>
-
-</div>
-
-<script src="script.js"></script>
+<div class="scr" id="home"><div class="card two"><h1><img src="images/logo.webp" width="1100" height="345" alt="ジャケ写スライドパズル"></h1><div class="seg" id="cat"><button data-v="sin">シングル</button><button data-v="al">アルバム</button><button data-v="dig">デジタル</button></div><div class="jg" id="grid"></div><p id="nm"></p><div class="seg" id="num"><button data-v="3">3×3</button><button data-v="4">4×4</button><button data-v="5">5×5</button></div><button class="go" id="go">はじめる</button><div class="row"><button class="sub snd"></button></div></div></div>
+<div class="scr" id="game" hidden><div class="bar pp"><img id="ref" alt="見本"><div class="pl on" style="--c:var(--pk)"><span>時間</span><b id="tm">0:00</b></div><div class="pl on" style="--c:var(--pk)"><span>手数</span><b id="mv">0</b></div></div><div id="mid"><div id="bd"><div id="in"></div><img id="see" alt="" hidden></div></div><div class="bar bt row"><button class="sub" id="no">数字</button><button class="sub" id="auto">自動で解く</button><button class="sub" id="back">やめる</button></div></div>
+<div id="msg" role="status"><span></span></div><div id="end" hidden><div class="card"><h1 id="et">できた!</h1><img class="pic" id="ei" alt="" style="object-fit:cover"><p id="ep"></p><button class="go" id="again">もう一度</button><button class="sub" id="toh">えらびなおす</button></div></div>
+<script src="snd.js"></script><script src="jk/tokisen.js"></script><script src="jk/ui.js"></script>
+<script>
+UI.init('slide'); const NAMES = {"al-1.png": "どきどき♡クリスマスパーティー Vol.2", "al-2.jpg": "TOKIOTOME", "al-3.jpg": "ときめきがすべて", "al-4.jpg": "ときめく恋と青春", "al-5.jpg": "ときめきルールブック", "al-6.jpg": "ときめきえがお", "db-1.jpg": "Tynamite!!", "db-2.jpg": "どきどき♡クリスマスパーティー2019 ~夢に続く魔法のストーリー~", "dig-1.jpg": "ツヨクなる", "dig-2.jpg": "超ときめき♡宣伝部", "dig-3.jpg": "かわいいメモリアル", "dig-4.jpg": "Sora", "dig-5.jpg": "リトライ、青春!", "dig-6.jpeg": "きみにとっての幸せになりたいの", "dig-7.jpg": "THE FIRST TAKE", "dig-8.jpg": "プリンセスヒーロー", "dig-9.jpeg": "こんなあたしはいかがですか", "dig-10.jpeg": "SHINY PINK", "dig-11.jpg": "うぬぼれくらいでいいじゃない", "dig-12.jpg": "ひみつのぶぶ", "dig-13.jpeg": "Happy Time", "dig-14.jpg": "キラキラミライ", "dig-15.jpg": "来世でも誇れる人生をっ!", "dig-16.jpeg": "あっち向いてキュン", "dig-17.jpg": "1000000000万%愛♡", "dig-18.jpeg": "画面越しのエンジェル", "dig-19.jpg": "開花宣言!", "dig-20.jpg": "私がチョコです♥", "dig-21.jpeg": "絶対的主人公", "dig-22.jpg": "どりーむじゃんぼ！", "dig-23.jpg": "くらえ、乙女泣き！", "mal-1.jpg": "すきすきすきすきすきすきっ！", "mal-2.jpg": "ハートギュンッと！", "sin-1.jpg": "ドッキュン♡!!少女", "sin-2.jpg": "季節外れのときめき♡サマー", "sin-3.jpg": "むてきのうた", "sin-4.jpg": "GAMBA!!", "sin-5.jpg": "どどどどりーむ！", "sin-6.jpg": "DEADHEAT", "sin-7.jpg": "VICTORY STORY", "sin-8.jpg": "恋のシェイプアップ♡", "sin-9.gif": "トゥモロー最強説!!", "sin-10.jpg": "STAR", "sin-11.jpg": "LOVEイヤイヤ期", "sin-12.jpg": "KAWAII MEMORIAL", "sin-13.jpg": "最上級にかわいいの!", "sin-14.jpg": "世界でいちばんアイドル×ひみつのふふふ", "sin-15.jpg": "ハニートリガー", "sin-16.jpeg": "Twinkle Start", "sin-17.jpg": "ハートな胸の内♡超最強", "sin-18.jpg": "どりーむじゃんぼ!"}, F = JK.tokisen.files, name = k => NAMES[F[k]] || '', o = Object.assign({ pick:UI.order()[12], num:3, cat:'sin', no:true }, UI.get('opt', {})), src = () => 'img/' + F[o.pick]; let S = null;
+/* 大きな絵が読めないとき(電波なしで初めての絵など)は、まとめた絵から切り出す */
+const atlas = new Image(); atlas.src = JK.tokisen.src; addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.src.includes('/img/')) return; const A = JK.tokisen, c = document.createElement('canvas'), z = A.cell, k = o.pick; c.width = c.height = z; atlas.decode().then(() => { c.getContext('2d').drawImage(atlas, k % A.cols * z, (k / A.cols | 0) * z, z, z, 0, 0, z, z); i.src = c.toDataURL('image/webp', .9); }); }, true);
+/* 絵を1枚ずつの小さい画像にせず、元の大きな絵を、ずらして見せる */
+const near = (a, b, n) => { const x = a % n, y = a / n | 0, u = b % n, v = b / n | 0; return x === u && y !== v || y === v && x !== u; }, step1 = (e, i, n) => e % n === i % n ? (i > e ? n : -n) : i > e ? 1 : -1;
+/* 空きと同じ行か列の i を押すと、間のコマもまとめて動く。返り値は動いたコマの数 */
+function push(i) { const { b, n } = S; if (S.over || i === S.e || !near(i, S.e, n)) return 0; const d = step1(S.e, i, n); let c = 0; while (S.e !== i) { const f = S.e + d; b[S.e] = b[f]; b[f] = n * n - 1; S.e = f; c++; } return c; }
+const put = (t, dx = 0, dy = 0) => { const p = S.b.indexOf(t.v); t.e.style.transform = `translate(${p % S.n * 100 + dx}%,${(p / S.n | 0) * 100 + dy}%)`; }, draw = () => { S.t.forEach(t => put(t)); $('mv').textContent = S.moves; };
+function start() { const n = +o.num, N = n * n; S = { id:Math.random(), n, b:[...Array(N).keys()], e:N - 1, moves:0, t0:0, over:false, t:[], auto:false }; let last = -1; for (let i = 0; i < N * 30 || S.b.every((v, i) => v === i); i++) { const x = S.e % n, y = S.e / n | 0, l = []; if (x) l.push(S.e - 1); if (x < n - 1) l.push(S.e + 1); if (y) l.push(S.e - n); if (y < n - 1) l.push(S.e + n); const c = l.filter(q => q !== last), j = c[Math.random() * c.length | 0]; last = S.e; push(j); }
+  $('in').style.setProperty('--n', n); $('in').className = o.no ? '' : 'nonum'; $('in').innerHTML = ''; for (let v = 0; v < N; v++) { const e = document.createElement('button'); e.className = 't'; e.setAttribute('aria-label', v + 1); e.innerHTML = `<em>${v + 1}</em><span><img src="${src()}" alt="" draggable="false" style="left:${-(v % n) * 101.6 - .8}%;top:${-(v / n | 0) * 101.6 - .8}%"></span>`; if (v === N - 1) e.style.visibility = 'hidden'; const t = { v, e }; S.t.push(t); grip(t); $('in').append(e); } $('ref').src = $('see').src = $('ei').src = src(); $('home').hidden = $('end').hidden = true; $('game').hidden = false; $('auto').disabled = false; $('auto').textContent = '自動で解く'; $('no').setAttribute('aria-pressed', o.no); draw(); clock(); }
+function moved(c) { if (!c) return; if (!S.t0) S.t0 = Date.now(); S.moves += c; SND.put(); draw(); if (S.b.every((v, i) => v === i)) win(); }
+/* 指でつまんで動かす。軽く押すだけでも動く */
+function grip(t) { let g = null; t.e.onpointerdown = e => { if (S.over || S.auto || g) return; const p = S.b.indexOf(t.v); if (!near(p, S.e, S.n)) return; const d = step1(p, S.e, S.n), ax = Math.abs(d) === 1 ? 0 : 1, set = []; for (let i = p; i !== S.e; i += d) set.push(S.t[S.b[i]]); t.e.setPointerCapture(e.pointerId); g = { id:e.pointerId, p, s:Math.sign(d), ax, set, at:ax ? e.clientY : e.clientX, z:t.e.offsetWidth, u:0, m:false, tm:performance.now() }; }; t.e.onpointermove = e => { if (!g || e.pointerId !== g.id) return; g.u = clamp(((g.ax ? e.clientY : e.clientX) - g.at) * g.s / g.z, 0, 1); if (g.u > .04) g.m = true; if (g.m) for (const q of g.set) { q.e.classList.add('dr'); put(q, g.ax ? 0 : g.u * 100 * g.s, g.ax ? g.u * 100 * g.s : 0); } }; const up = e => { if (!g || e.pointerId !== g.id) return; const h = g; g = null; for (const q of h.set) q.e.classList.remove('dr'); if (e.type === 'pointerup' && (!h.m || h.u > .4 || h.u > .12 && performance.now() - h.tm < 220)) moved(push(h.p)); else draw(); }; t.e.onpointerup = t.e.onpointercancel = up; t.e.onclick = e => { if (e.detail === 0 && !S.auto) moved(push(S.b.indexOf(t.v))); }; }
+addEventListener('keydown', e => { const d = { ArrowLeft:[1, 0], ArrowRight:[-1, 0], ArrowUp:[0, 1], ArrowDown:[0, -1] }[e.key]; if (!d || !S || S.over || S.auto || $('game').hidden) return; e.preventDefault(); const x = S.e % S.n + d[0], y = (S.e / S.n | 0) + d[1]; if (x >= 0 && y >= 0 && x < S.n && y < S.n) moved(push(y * S.n + x)); });
+function win() { S.over = true; const id = S.id, s = Math.floor((Date.now() - S.t0) / 1000), k = 'best' + S.n, b = UI.get(k, 0), rec = !S.auto && (!b || s < b); if (rec) UI.set(k, s); S.t[S.n * S.n - 1].e.style.visibility = ''; $('in').classList.add('done'); SND.win(); $('auto').disabled = true; setTimeout(() => { if (S.id !== id) return; $('ep').innerHTML = `『${name(o.pick)}』\n` + (S.auto ? '自動で解きました' : `<b>${UI.clock(s)}</b>　${S.moves}手\n${rec ? '自己ベスト！' : 'ベスト ' + UI.clock(b)}`); $('end').hidden = false; }, 1100); }
+const clock = () => { if (S && !S.over) $('tm').textContent = UI.clock(S.t0 ? (Date.now() - S.t0) / 1000 : 0); }; setInterval(clock, 250);
+/* 自動で解く。目標までの遠さ(マンハッタン距離)を重く見て、よさそうな手から順に調べる。画面が止まらないように、別の所で計算する */
+function solver() { onmessage = ({ data:{ b, n } }) => { const N = n * n, W = n === 3 ? 1 : n === 4 ? 3 : 5, far = b => { let h = 0; for (let i = 0; i < N; i++) if (b[i] !== N - 1) h += Math.abs(i % n - b[i] % n) + Math.abs((i / n | 0) - (b[i] / n | 0)); return h; }, key = b => String.fromCharCode(...b); const Q = [], seen = new Set(), add = o => { (Q[o.f] ||= []).push(o); }; let lo = 0; const s = { b, e:b.indexOf(N - 1), g:0, h:far(b), p:null }; s.f = s.h * W; lo = s.f; add(s); for (let it = 0; it < 3e6; it++) { while (lo < Q.length && (!Q[lo] || !Q[lo].length)) lo++; if (lo >= Q.length) break; const c = Q[lo].pop(), k = key(c.b); if (seen.has(k)) continue; seen.add(k); if (!c.h) { const r = []; for (let q = c; q.p; q = q.p) r.push(q.e); return postMessage(r.reverse()); } const x = c.e % n; for (const d of [x ? -1 : 0, x < n - 1 ? 1 : 0, -n, n]) { const j = c.e + d; if (!d || j < 0 || j >= N) continue; const m = c.b.slice(); m[c.e] = m[j]; m[j] = N - 1; if (seen.has(key(m))) continue; const v = m[c.e], q = { b:m, e:j, g:c.g + 1, p:c, h:c.h - Math.abs(j % n - v % n) - Math.abs((j / n | 0) - (v / n | 0)) + Math.abs(c.e % n - v % n) + Math.abs((c.e / n | 0) - (v / n | 0)) }; q.f = q.g + q.h * W; if (q.f < lo) lo = q.f; add(q); } } postMessage(null); }; }
+const solve = (b, n) => new Promise(ok => { const w = new Worker(URL.createObjectURL(new Blob(['(' + solver + ')()'], { type:'text/javascript' }))); w.onmessage = e => { ok(e.data); w.terminate(); }; w.postMessage({ b, n }); });
+$('auto').onclick = async () => { if (S.over) return; if (S.auto) { S.auto = false; $('auto').textContent = '自動で解く'; return; } const s = S; s.auto = true; $('auto').textContent = '止める'; const r = await solve(s.b.slice(), s.n); if (!r) { s.auto = false; return UI.say('解き方が見つかりませんでした'); } for (const i of r) { if (S !== s || !s.auto) return; moved(push(i)); await new Promise(q => setTimeout(q, 130)); } };
+$('no').onclick = () => { o.no = !o.no; UI.set('opt', o); $('no').setAttribute('aria-pressed', o.no); $('in').classList.toggle('nonum', !o.no); }; const see = v => () => { $('see').hidden = !v; }; $('ref').onpointerdown = e => { e.preventDefault(); see(true)(); }; addEventListener('pointerup', see(false)); addEventListener('pointercancel', see(false)); $('ref').oncontextmenu = e => e.preventDefault();
+function choose() { UI.set('opt', o); $$('#grid button').forEach(b => b.classList.toggle('a', +b.dataset.k === o.pick)); const b = UI.get('best' + o.num, 0); $('nm').textContent = '『' + name(o.pick) + '』' + (b ? '　ベスト ' + UI.clock(b) : ''); } const list = () => { const r = k => F[k].split('-')[0]; UI.grid($('grid'), UI.order().filter(k => r(k) === o.cat || o.cat === 'al' && ['mal', 'db'].includes(r(k))), k => { o.pick = k; choose(); }, name); choose(); };
+UI.seg($('cat'), o.cat, v => { o.cat = v; list(); }); UI.seg($('num'), o.num, v => { o.num = +v; choose(); }); list(); const home = () => { if (S) { S.id = 0; S.auto = false; S.over = true; } $('game').hidden = $('end').hidden = true; $('home').hidden = false; choose(); }; $('go').onclick = $('again').onclick = start; $('back').onclick = $('toh').onclick = home; window.READY = 1;
+</script>
+<script>
+/* 全画面とダウンロード（画面には何も出さない）。スマホで、最初に画面を押したときと、始めるボタンを押したときに全画面にする。
+   LINE などのアプリの中で開いた画面では、表示が乱れることがあるので使わない。iPhone の Safari は対応していないことがある */
+if (!/\bLine\/|FBAN|FBAV|Instagram|Twitter|; wv\)/i.test(navigator.userAgent) && document.documentElement.requestFullscreen && matchMedia('(pointer:coarse)').matches) {
+  let first = true;
+  addEventListener('click', e => { if (document.fullscreenElement || matchMedia('(display-mode:fullscreen)').matches || !first && !e.target.closest?.('#go,#again')) return; first = false; document.documentElement.requestFullscreen({ navigationUI:'hide' }).catch(() => {}); }, true);
+}
+if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).catch(e => console.warn('ダウンロードの準備ができませんでした', e));
+</script>
 </body>
 </html>
